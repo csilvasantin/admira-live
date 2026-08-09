@@ -312,14 +312,18 @@
     // no salirse del lienzo (Puerto Deliveries y Caos absoluto se pisaban).
     var puntos = data.nodos.map(function(n){ return { n:n, x:cx+n.eje.x*R, y:cy-n.eje.y*R }; });
     puntos.sort(function(a,b){ return a.y-b.y; });
-    for(var i=1;i<puntos.length;i++){ if(puntos[i].y-puntos[i-1].y<16) puntos[i].ly=(puntos[i].ly||puntos[i].y)+ (16-(puntos[i].y-puntos[i-1].y)); }
+    for(var i=1;i<puntos.length;i++){ var prevLy=puntos[i-1].ly||puntos[i-1].y; if((puntos[i].ly||puntos[i].y)-prevLy<17) puntos[i].ly=prevLy+17; }
     var pts = puntos.map(function(p){
       var n=p.n, x=p.x, y=p.y, ly=p.ly||y;
       // etiqueta hacia el lado con más sitio; si el punto está muy a la derecha, texto a la izquierda
       var haciaIzq = n.eje.x>0.15;
       var dx = haciaIzq ? -12 : 12, anchor = haciaIzq ? "end" : "start";
-      return '<g><circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="6" fill="none" stroke="#16305c" stroke-width="2"/>'
-        + '<text x="'+(x+dx).toFixed(0)+'" y="'+(ly+4).toFixed(0)+'" text-anchor="'+anchor+'" font-family="ui-monospace,monospace" font-size="11" fill="#16305c">'+esc(n.rol)+'</text></g>';
+      var tx = x+dx, w = n.rol.length*6.3 + 8, rx = anchor==="end" ? tx-w+4 : tx-4;
+      // Fondo de papel bajo cada rótulo: en el racimo denso los textos se rozan, y
+      // sin esto uno tapa a otro y no se lee ninguno. Con el halo, siempre legible.
+      return '<g><rect x="'+rx.toFixed(0)+'" y="'+(ly-8).toFixed(0)+'" width="'+w.toFixed(0)+'" height="15" fill="#efe7d3" opacity=".88" rx="2"/>'
+        + '<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="6" fill="#efe7d3" stroke="#16305c" stroke-width="2"/>'
+        + '<text x="'+tx.toFixed(0)+'" y="'+(ly+4).toFixed(0)+'" text-anchor="'+anchor+'" font-family="ui-monospace,monospace" font-size="11" fill="#16305c">'+esc(n.rol)+'</text></g>';
     }).join("");
     svg.innerHTML = defs + hot + ejes + etq + pts;
     document.getElementById("diag").innerHTML = '<b>Diagnóstico:</b> ' + esc(data.matriz.diagnostico);
