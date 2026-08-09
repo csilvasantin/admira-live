@@ -473,18 +473,19 @@
     // ESPEJO: sondea el estado y pinta lo que el edificio real está haciendo. Si el
     // worker no responde, cae al motor local para no quedarse en blanco.
     var BUS = "https://incubadora-bus.csilvasantin.workers.dev";
-    var vistoTick = -1, modo = "conectando";
+    var vistoSeq = -1, modo = "conectando";
     function badge(txt){ tickLbl.textContent = txt; }
-    function pintaEventosRemotos(logArr, tick){
-      logArr.forEach(function(e){ if(e.tick>vistoTick) ev(e.id, e.kind, e.txt); });
-      vistoTick = tick;
+    function pintaEventosRemotos(logArr){
+      // Por seq monotónico, no por tick: en un mismo tick pasan varios eventos, y
+      // filtrar por tick se comía los del tick en curso (la anomalía inyectada).
+      logArr.forEach(function(e){ if(e.seq>vistoSeq){ ev(e.id, e.kind, e.txt); vistoSeq=e.seq; } });
     }
     function sondea(){
       return fetch(BUS+"/state", {cache:"no-store"}).then(function(r){
         if(!r.ok) throw new Error("HTTP "+r.status); return r.json();
       }).then(function(d){
-        if(modo!=="compartido"){ modo="compartido"; log.innerHTML=""; vistoTick=Math.max(-1, d.tick-40); }
-        pintaEventosRemotos(d.log, d.tick);
+        if(modo!=="compartido"){ modo="compartido"; log.innerHTML=""; var min=(d.log[0]&&d.log[0].seq)||0; vistoSeq=min-1; }
+        pintaEventosRemotos(d.log);
         pintaGaugesDe(d.state);
         badge("estado compartido · tick "+d.tick+" · en vivo para todos");
         return true;
@@ -510,7 +511,7 @@
     document.getElementById("m-play").textContent="▶ Conectar al edificio";
     document.getElementById("m-play").addEventListener("click",function(){ timer?pause():play(); });
     document.getElementById("m-stress").addEventListener("click",stress);
-    document.getElementById("m-reset").addEventListener("click",function(){ pause(); reset(); vistoTick=-1; modo="conectando"; badge("en reposo · pulsa Conectar"); });
+    document.getElementById("m-reset").addEventListener("click",function(){ pause(); reset(); vistoSeq=-1; modo="conectando"; badge("en reposo · pulsa Conectar"); });
     reset(); badge("en reposo · pulsa Conectar al edificio");
     // /13rue/?play conecta solo (demo + captura del estado compartido en marcha).
     if(/(^|[?&])play\b/.test(location.search)){ play(); }
