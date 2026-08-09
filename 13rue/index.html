@@ -96,6 +96,10 @@
   .campo .v.grande{font-size:1.02rem;color:var(--tinta)}
   .ejechip{display:inline-flex;gap:6px;margin-top:14px;font-family:var(--mono);font-size:10.5px}
   .ejechip span{border:1px solid var(--linea2);border-radius:999px;padding:5px 10px;color:var(--tinta2)}
+  .campo .v.prompt{font-size:.94rem;line-height:1.55;background:rgba(22,48,92,.05);border-left:3px solid var(--ambar);border-radius:0 6px 6px 0;padding:11px 13px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips .chip{font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:6px;border:1px solid var(--linea2);color:var(--tinta2);background:rgba(255,255,255,.3)}
+  .chips .chip.veta{border-color:rgba(200,60,50,.4);color:#a83a2f;text-decoration:line-through;text-decoration-color:rgba(168,58,47,.5)}
 
   /* ── bus JSON ── */
   .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:14px}
@@ -211,6 +215,7 @@
   <div class="campo"><p class="k">Paralelismo en la Rue</p><p class="v grande" id="ficha-par"></p></div>
   <div class="campo"><p class="k">Rol tech</p><p class="v grande" id="ficha-tech"></p></div>
   <div class="campo"><p class="k">Comportamiento de IA</p><p class="v" id="ficha-comp"></p></div>
+  <div id="ficha-prompt"></div>
   <div class="ejechip" id="ficha-eje"></div>
 </aside>
 
@@ -230,6 +235,18 @@
     document.getElementById("ficha-par").textContent = n.paralelismo;
     document.getElementById("ficha-tech").textContent = n.rol_tech;
     document.getElementById("ficha-comp").textContent = n.comportamiento;
+    // Fase 1: el system prompt que da voz al agente, su léxico y lo que le bloquea.
+    var extra = document.getElementById("ficha-prompt");
+    if(n.system_prompt){
+      var lex = (n.lexico||[]).map(function(t){return '<span class="chip">'+esc(t)+'</span>';}).join("");
+      var veta = (n.veta||[]).map(function(t){return '<span class="chip veta">'+esc(t)+'</span>';}).join("");
+      extra.innerHTML =
+        '<div class="campo"><p class="k">System prompt · Fase 1</p><p class="v prompt">'+esc(n.system_prompt)+'</p></div>' +
+        (lex?'<div class="campo"><p class="k">Léxico · así habla</p><div class="chips">'+lex+'</div></div>':'') +
+        (veta?'<div class="campo"><p class="k">Vocabulario vetado · no lo dice</p><div class="chips">'+veta+'</div></div>':'');
+    } else {
+      extra.innerHTML = '<div class="campo"><p class="k">System prompt · Fase 1</p><p class="v" style="color:var(--dim)">Aún sin voz: pendiente de Fase 1.</p></div>';
+    }
     var ex = n.eje.x, ey = n.eje.y;
     document.getElementById("ficha-eje").innerHTML =
       '<span>' + (ex>=0?"Caos":"Orden") + '</span><span>' + (ey>=0?"Software · humo":"Hardware · físico") + '</span>';
@@ -329,9 +346,12 @@
     document.getElementById("diag").innerHTML = '<b>Diagnóstico:</b> ' + esc(data.matriz.diagnostico);
 
     // fases — la 3 (esta página) va en curso
+    // Fase 1 hecha (los 12 llevan system_prompt) y Fase 3 hecha (esta página); Fase 2 pendiente.
+    var f1hecha = data.nodos.every(function(n){return n.system_prompt;});
     document.getElementById("fases").innerHTML = data.fases.map(function(f){
-      var curso = f.n===3;
-      return '<div class="fase"><span class="badge '+(curso?"curso":"pend")+'">'+(curso?"en curso":"pendiente")+'</span>' +
+      var estado = (f.n===1 && f1hecha) || f.n===3 ? "hecha" : f.n===2 ? "curso" : "pend";
+      var txt = estado==="hecha" ? "hecha" : estado==="curso" ? "siguiente" : "pendiente";
+      return '<div class="fase"><span class="badge '+(estado==="pend"?"pend":"curso")+'">'+txt+'</span>' +
         '<div class="n">Fase '+f.n+'</div><h4>'+esc(f.titulo)+'</h4><p>'+esc(f.detalle)+'</p></div>';
     }).join("");
   }
