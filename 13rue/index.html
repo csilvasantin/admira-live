@@ -239,10 +239,7 @@
     <p class="motor-nota">Los doce agentes leen y escriben el mismo estado en cada tick, con la voz de su
       Fase 1. La <b>cadena canónica del plano</b> emerge sola: el <b>Hacker</b> toca la nevera IoT, la
       <b>Portería</b> lo chismorrea al estado global y el <b>Cripto-Café</b> sube el gas. Cuando un
-      agente actúa, <b>su vivienda parpadea arriba</b>. <span class="honesto">El estado vive ahora en
-      un <b>Durable Object</b> —un solo edificio para todos—: esta página es su espejo, y la anomalía
-      que inyectes la ven <b>todos los visitantes a la vez</b>. Si el backend cae, la página sigue con
-      un motor local de respaldo.</span></p>
+      agente actúa, <b>su vivienda parpadea arriba</b>. <span class="honesto">El estado vive en un <b>Durable Object</b> —un solo edificio para todos— y <b>el edificio empuja</b>: tickea con su propio reloj y difunde por <b>WebSocket</b>, así que la reacción llega al instante y sin sondear. El rótulo dice cuánta gente lo está mirando a la vez. Tres escalones por si algo falla: socket → sondeo → motor local.</span></p>
   </div>
 
   <p class="zona-titulo">Matriz del ecosistema · dónde vive cada agente</p>
@@ -473,45 +470,87 @@
     // ESPEJO: sondea el estado y pinta lo que el edificio real está haciendo. Si el
     // worker no responde, cae al motor local para no quedarse en blanco.
     var BUS = "https://incubadora-bus.csilvasantin.workers.dev";
-    var vistoSeq = -1, modo = "conectando";
+    var WSU = BUS.replace(/^http/, "ws") + "/ws";
+    var vistoSeq = -1, modo = "conectando", ws = null, aforo = 1;
     function badge(txt){ tickLbl.textContent = txt; }
     function pintaEventosRemotos(logArr){
       // Por seq monotónico, no por tick: en un mismo tick pasan varios eventos, y
       // filtrar por tick se comía los del tick en curso (la anomalía inyectada).
       logArr.forEach(function(e){ if(e.seq>vistoSeq){ ev(e.id, e.kind, e.txt); vistoSeq=e.seq; } });
     }
+    function rotulo(tick){
+      return "en vivo · tick "+tick+" · "+aforo+(aforo===1?" mirando":" mirando a la vez");
+    }
+
+    // ── EL EDIFICIO EMPUJA (WebSocket) ───────────────────────────────────────
+    // El DO tickea con su propio alarm y difunde el delta. La página ya no pregunta:
+    // escucha. Si el socket no se puede abrir o se cae, se vuelve al sondeo, y si
+    // tampoco hay worker, al motor local: tres escalones, nunca una pantalla muerta.
+    function conecta(){
+      return new Promise(function(res, rej){
+        var s;
+        try { s = new WebSocket(WSU); } catch(e){ return rej(e); }
+        var abierto = false;
+        var guarda = setTimeout(function(){ if(!abierto){ try{s.close();}catch(_){ } rej(new Error("timeout")); } }, 6000);
+        s.onopen = function(){ abierto = true; clearTimeout(guarda); ws = s; modo = "vivo"; res(true); };
+        s.onerror = function(){ clearTimeout(guarda); if(!abierto) rej(new Error("ws error")); };
+        s.onclose = function(){
+          if(modo === "vivo"){ modo = "sondeo"; badge("conexión perdida · volviendo al sondeo");
+            if(timer){ clearInterval(timer); timer = setInterval(function(){ sondea().catch(function(){}); }, 1500); } }
+        };
+        s.onmessage = function(m){
+          var d; try { d = JSON.parse(m.data); } catch(_) { return; }
+          if(d.t === "aforo"){ aforo = d.vecinos || 1; return; }
+          if(d.vecinos) aforo = d.vecinos;
+          if(d.t === "hola"){ log.innerHTML=""; var min=(d.log[0]&&d.log[0].seq)||0; vistoSeq=min-1; pintaEventosRemotos(d.log); }
+          else if(d.t === "tick"){ pintaEventosRemotos(d.eventos||[]); }
+          pintaGaugesDe(d.state);
+          badge(rotulo(d.tick));
+        };
+      });
+    }
     function sondea(){
       return fetch(BUS+"/state", {cache:"no-store"}).then(function(r){
         if(!r.ok) throw new Error("HTTP "+r.status); return r.json();
       }).then(function(d){
-        if(modo!=="compartido"){ modo="compartido"; log.innerHTML=""; var min=(d.log[0]&&d.log[0].seq)||0; vistoSeq=min-1; }
+        if(modo!=="sondeo"){ modo="sondeo"; log.innerHTML=""; var min=(d.log[0]&&d.log[0].seq)||0; vistoSeq=min-1; }
         pintaEventosRemotos(d.log);
         pintaGaugesDe(d.state);
-        badge("estado compartido · tick "+d.tick+" · en vivo para todos");
+        badge("estado compartido · tick "+d.tick+" · sondeo (respaldo)");
         return true;
       });
     }
     function play(){
-      if(timer) return;
+      if(ws || timer) return;
       document.getElementById("m-play").textContent="⏸ Pausar";
-      // Primero intenta el estado compartido; si falla, motor local.
-      sondea().then(function(){
-        timer=setInterval(function(){ sondea().catch(function(){ /* un fallo suelto no rompe el espejo */ }); }, 1500);
+      badge("conectando al edificio…");
+      // Tres escalones: WebSocket (el edificio empuja) → sondeo → motor local.
+      conecta().catch(function(){
+        return sondea().then(function(){
+          timer=setInterval(function(){ sondea().catch(function(){}); }, 1500);
+        });
       }).catch(function(){
         modo="local"; badge("worker no disponible · motor local (respaldo)");
         timer=setInterval(tick,1400); tick();
       });
     }
-    function pause(){ clearInterval(timer); timer=null; document.getElementById("m-play").textContent="▶ Conectar al edificio"; badge(modo==="compartido"?"espejo en pausa":"en pausa"); }
+    function pause(){
+      if(ws){ try{ ws.close(); }catch(_){ } ws=null; }
+      clearInterval(timer); timer=null; modo="pausa";
+      document.getElementById("m-play").textContent="▶ Conectar al edificio";
+      badge("desconectado · el edificio sigue sin ti");
+    }
     function stress(){
       if(modo==="local"){ S.fridge=26; S.tostadora=true; S.azufre=70; S.banda=25; S.panic=40; ev("hacker-gris","anomaly","💥 anomalía masiva inyectada (local)"); pintaGauges(); if(!timer) play(); return; }
-      fetch(BUS+"/stress", {method:"POST"}).then(function(r){return r.json();}).then(function(){ sondea().catch(function(){}); }).catch(function(){});
-      if(!timer) play();
+      // Por el socket si está abierto (llega a todos al instante); si no, por HTTP.
+      if(ws && ws.readyState===1){ ws.send(JSON.stringify({t:"stress"})); return; }
+      fetch(BUS+"/stress", {method:"POST"}).then(function(){ sondea().catch(function(){}); }).catch(function(){});
+      if(!ws && !timer) play();
     }
     document.getElementById("m-play").textContent="▶ Conectar al edificio";
     document.getElementById("m-play").addEventListener("click",function(){ timer?pause():play(); });
     document.getElementById("m-stress").addEventListener("click",stress);
-    document.getElementById("m-reset").addEventListener("click",function(){ pause(); reset(); vistoSeq=-1; modo="conectando"; badge("en reposo · pulsa Conectar"); });
+    document.getElementById("m-reset").addEventListener("click",function(){ pause(); reset(); vistoSeq=-1; modo="conectando"; badge("en reposo · pulsa Conectar al edificio"); });
     reset(); badge("en reposo · pulsa Conectar al edificio");
     // /13rue/?play conecta solo (demo + captura del estado compartido en marcha).
     if(/(^|[?&])play\b/.test(location.search)){ play(); }
