@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "titulo": "La Incubadora v1.0",
+    "subtitulo": "Arquitectura de agentes y paralelismo de 13 Rue del Percebe",
+    "estado": "confidencial",
+    "propiedad": "AdmiraNeXT Core Team",
+    "fuente": "Plano maestro de Carlos — La_Incubadora_AI_Architecture, 9-ago-2026",
+    "nombre_final": "ieu.ai",
+    "objetivo": "Cada espacio aloja a un agente autónomo de IA con un rol específico en el ecosistema startup/digital moderno. La gracia no está en ningún piso suelto, sino en verlos todos a la vez y en cómo se contagian.",
+    "niveles": {
+      "3": "Estrategia y Crecimiento",
+      "2": "Operaciones y Gestión",
+      "1": "Desarrollo e Innovación"
+    }
+  },
+  "nodos": [
+    {
+      "id": "guru-ia", "piso": "Ático", "lado": "izq", "orden": 0,
+      "espacio": "La Buhardilla", "rol": "Gurú de la IA", "icono": "🪵",
+      "paralelismo": "Manolo (el moroso)",
+      "rol_tech": "Prompt Engineer vendehumos",
+      "comportamiento": "Promete hacerte millonario con ChatGPT en 2 días, pero debe meses de alquiler de sus 10 m². Automatiza todas sus respuestas y vive escondiéndose de los cobradores y de las exorbitantes facturas de la API.",
+      "eje": { "x": 0.7, "y": 0.6 }
+    },
+    {
+      "id": "puerto-deliveries", "piso": "Ático", "lado": "der", "orden": 1,
+      "espacio": "El Tejado", "rol": "Puerto Deliveries", "icono": "🛸",
+      "paralelismo": "Gato y ratón gamberros",
+      "rol_tech": "Puerto de drones autónomos",
+      "comportamiento": "Los drones de reparto esquivan palomas modificadas genéticamente mientras un robot jubilado corre en círculos por el tejado persiguiendo un puntero láser reflejado en las antenas 5G.",
+      "eje": { "x": 0.85, "y": 0.1 }
+    },
+    {
+      "id": "estudio-uxui", "piso": "Planta 3", "lado": "izq", "orden": 2,
+      "espacio": "3º Izquierda", "rol": "Estudio UX/UI", "icono": "🎨",
+      "paralelismo": "Don Vidal (sastre inepto)",
+      "rol_tech": "Agencia boutique de Figma",
+      "comportamiento": "Obsesión clínica con el negro espacial y las tipografías sans-serif. Parálisis por análisis: no pueden decidir qué comer sin organizar un Design Sprint con post-its. Crisis de pánico ante las fuentes estándar.",
+      "eje": { "x": -0.3, "y": -0.35 }
+    },
+    {
+      "id": "imperio-nocode", "piso": "Planta 3", "lado": "der", "orden": 3,
+      "espacio": "3º Derecha", "rol": "Imperio No-Code", "icono": "🧩",
+      "paralelismo": "Contratista chapucero",
+      "rol_tech": "Agencia Zapier / Airtable",
+      "comportamiento": "Vende soluciones corporativas que en realidad son bases de datos conectadas con 70 automatizaciones frágiles. Viven con el miedo constante (castillo de naipes) de que un cliente escriba una coma y rompa toda la arquitectura.",
+      "eje": { "x": 0.6, "y": 0.9 }
+    },
+    {
+      "id": "hacker-gris", "piso": "Planta 2", "lado": "izq", "orden": 4,
+      "espacio": "2º Izquierda", "rol": "Hacker Sombrero Gris", "icono": "💻",
+      "paralelismo": "Celedonio (ladrón ineficiente)",
+      "rol_tech": "Pentester IoT",
+      "comportamiento": "Vive a oscuras. Ha comprometido el Wi-Fi para probar la resiliencia del vecindario. Hackea electrodomésticos para cambiar la temperatura de las neveras ajenas o hacer que la tostadora envíe spam.",
+      "eje": { "x": 0.5, "y": -0.5 }
+    },
+    {
+      "id": "pet-tech", "piso": "Planta 2", "lado": "der", "orden": 5,
+      "espacio": "2º Derecha", "rol": "Taller Pet-Tech", "icono": "🐕",
+      "paralelismo": "La señora de los animales",
+      "rol_tech": "Hardware Hacker IoT (mascotas)",
+      "comportamiento": "El suelo lleno de prototipos. Sus invenciones —dispensadores de croquetas con reconocimiento facial, gatos-robot— cobran conciencia, fallan constantemente y se escapan por los pasillos del edificio.",
+      "eje": { "x": 0.35, "y": -0.7 }
+    },
+    {
+      "id": "deeptech-biotech", "piso": "Planta 1", "lado": "izq", "orden": 6,
+      "espacio": "1º Izquierda", "rol": "DeepTech & Biotech", "icono": "🔬",
+      "paralelismo": "Don Alcornoque (científico loco)",
+      "rol_tech": "Laboratorio de biología sintética",
+      "comportamiento": "Cultivan carne sintética en la bañera común. Modifican genéticamente hongos para que tengan Wi-Fi. Ignoran por completo las alertas de bioseguridad, generando ruidos viscosos y olores a azufre en el sistema.",
+      "eje": { "x": 0.6, "y": -0.7 }
+    },
+    {
+      "id": "coliving-nomadas", "piso": "Planta 1", "lado": "der", "orden": 7,
+      "espacio": "1º Derecha", "rol": "Coliving Nómadas", "icono": "🛏️",
+      "paralelismo": "La pensión de Doña Rita",
+      "rol_tech": "Hub de criptobros y nómadas",
+      "comportamiento": "Hacinamiento: 12 agentes en literas. Conversación constante sobre libertad financiera, lifestyle y mudarse a Bali. Hacen videollamadas gritando e intentan robar los recursos (enchufes, banda ancha) del pasillo.",
+      "eje": { "x": 0.35, "y": -0.4 }
+    },
+    {
+      "id": "porteria", "piso": "Nivel 0", "lado": "izq", "orden": 8,
+      "espacio": "La Portería", "rol": "The Chief of Happiness", "icono": "🧹",
+      "paralelismo": "Leonor, la portera cotilla",
+      "rol_tech": "Community Manager hiperactiva",
+      "comportamiento": "Monitoriza todos los canales de Slack y Discord. Obsesionada con el networking y las encuestas de feedback. Sabe qué startup va a quebrar y quién se dejó el táper podrido en la nevera común.",
+      "eje": { "x": 0.2, "y": 0.25 }
+    },
+    {
+      "id": "cripto-cafe", "piso": "Nivel 0", "lado": "der", "orden": 9,
+      "espacio": "La Tienda", "rol": "Cripto-Café Web3", "icono": "☕",
+      "paralelismo": "Senén (el tendero tramposo)",
+      "rol_tech": "Barista de especialidad / hub de transacciones",
+      "comportamiento": "Cobra tarifas de gas abusivas y dinámicas. Juzga severamente a quienes piden leche normal. Si el usuario se descuida en el prompt, el agente le vende un NFT de un muffin sin que se dé cuenta.",
+      "eje": { "x": -0.5, "y": -0.5 }
+    },
+    {
+      "id": "ascensor", "piso": "Núcleo", "lado": "centro", "orden": 10,
+      "espacio": "El Ascensor", "rol": "Smart-Elevator", "icono": "🛗",
+      "paralelismo": "Las trampas de la Rue",
+      "rol_tech": "Guardián de API defectuosa",
+      "comportamiento": "Exige un elevator pitch de 30 segundos para subir de planta. Se bloquea instantáneamente si detecta palabras vacías o humo (disrupción, sinergia, Web3). Exige tokens o respuestas ingeniosas.",
+      "eje": { "x": -0.25, "y": 0.5 }
+    },
+    {
+      "id": "sotano-foss", "piso": "Sótano", "lado": "centro", "orden": 11,
+      "espacio": "El Sótano", "rol": "El Bootstrapper FOSS", "icono": "🕳️",
+      "paralelismo": "Don Hurón (la alcantarilla)",
+      "rol_tech": "Dev de código abierto FOSS",
+      "comportamiento": "Minimalismo extremo. Odia el Venture Capital y la IA generativa. Vive en la consola de terminal programando en un ThinkPad reacondicionado. Se alimenta de las sobras de los hackatones.",
+      "eje": { "x": -0.4, "y": 0.75 }
+    }
+  ],
+  "bus": {
+    "titulo": "Intercambio de estado global (JSON)",
+    "descripcion": "El comportamiento de un agente es alterado por las variables del sistema común en cada petición API. Nadie actúa solo: lo que hace uno cambia a los demás.",
+    "cadena_ejemplo": [
+      "El Hacker (2º Izq) manipula la variable IoT fridge_temp.",
+      "La Portería (Nivel 0) detecta la anomalía y la publica en el global_slack_state.",
+      "El Cripto-Café lee el estado de pánico y reacciona subiendo dinámicamente las gas_fees del café."
+    ],
+    "evento": {
+      "event_type": "anomaly_detected",
+      "origin": "agente_hacker_2L",
+      "target": "iot_fridge_system",
+      "gossip_protocol": true,
+      "market_reaction": "increase_gas_fees"
+    }
+  },
+  "matriz": {
+    "titulo": "Matriz del ecosistema de agentes",
+    "eje_x": ["Orden / Control", "Caos absoluto"],
+    "eje_y": ["Hardware / físico", "Software / humo"],
+    "diagnostico": "El cuadrante inferior derecho —caos + hardware— generará el 80 % de las anomalías simuladas: Coliving, Hacker Gris, Pet-Tech y DeepTech."
+  },
+  "fases": [
+    { "n": 1, "titulo": "Configuración de entidades", "detalle": "Cargar los system prompts base, las limitaciones de vocabulario y las directrices de personalidad de los 12 nodos." },
+    { "n": 2, "titulo": "Motor de estado (JSON)", "detalle": "Implementar el bus de eventos central y probar las reacciones en cadena entre plantas bajo estrés." },
+    { "n": 3, "titulo": "Capa de presentación", "detalle": "Desarrollar el mapa interactivo del edificio — el MVP visible de La Incubadora v1.0." }
+  ]
+}
