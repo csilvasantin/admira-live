@@ -542,9 +542,11 @@
     }
     function stress(){
       if(modo==="local"){ S.fridge=26; S.tostadora=true; S.azufre=70; S.banda=25; S.panic=40; ev("hacker-gris","anomaly","💥 anomalía masiva inyectada (local)"); pintaGauges(); if(!timer) play(); return; }
-      // Por el socket si está abierto (llega a todos al instante); si no, por HTTP.
-      if(ws && ws.readyState===1){ ws.send(JSON.stringify({t:"stress"})); return; }
-      fetch(BUS+"/stress", {method:"POST"}).then(function(){ sondea().catch(function(){}); }).catch(function(){});
+      // UNA sola vía: el POST también difunde por los sockets abiertos, así que
+      // llega a todos igual. Tener dos caminos solo añadía un sitio donde fallar.
+      fetch(BUS+"/stress", {method:"POST"}).then(function(){
+        if(!ws) sondea().catch(function(){});
+      }).catch(function(){});
       if(!ws && !timer) play();
     }
     document.getElementById("m-play").textContent="▶ Conectar al edificio";
