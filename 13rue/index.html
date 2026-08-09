@@ -471,6 +471,9 @@
     document.getElementById("m-stress").addEventListener("click",stress);
     document.getElementById("m-reset").addEventListener("click",function(){ pause(); reset(); });
     reset();
+    // Enlace de demo: /13rue/?play arranca el edificio solo — y deja que una captura
+    // headless lo pille en marcha, no en reposo.
+    if(/(^|[?&])play\b/.test(location.search)){ stress(); }
   }
 
   fetch("/13rue/incubadora.json", {cache:"no-store"}).then(function(r){
